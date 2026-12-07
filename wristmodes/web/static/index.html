@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wristmodes</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5d6670; --line:#dde1e6;
+          --accent:#0b6bcb; --accent-soft:#e6f0fb; --dive:#0a7f86; --dive-soft:#e2f4f5;
+          --warn:#8a5a00; --warn-soft:#fff4dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181c; --card:#1e2227; --ink:#e7eaee; --muted:#9aa4ae; --line:#323840;
+            --accent:#5aa9f2; --accent-soft:#1c3045; --dive:#4cc3c9; --dive-soft:#173337;
+            --warn:#e9b44c; --warn-soft:#3a2e14; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0 12px 0 0; }
+  header .device { color:var(--muted); }
+  select, input, button { font:inherit; color:inherit; }
+  select, input { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  nav { display:flex; gap:4px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto; }
+  nav button { background:none; color:var(--muted); border-radius:0; border-bottom:3px solid transparent; padding:10px 12px; }
+  nav button.on { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  main { padding:20px; max-width:1100px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 4px; }
+  .hint { color:var(--muted); margin:0 0 12px; }
+  .howto { font-size:13px; color:var(--muted); }
+  .howto b { color:var(--ink); font-weight:600; }
+  ol.items { margin:0; padding-left:28px; columns:2; column-gap:32px; }
+  ol.items li, ul.items li { break-inside:avoid; padding:2px 0; }
+  ul.items { margin:0; padding-left:18px; columns:3; column-gap:24px; color:var(--muted); }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:9px; margin-left:6px; vertical-align:1px; }
+  .tag.dive { background:var(--dive-soft); color:var(--dive); }
+  .tag.app { background:var(--accent-soft); color:var(--accent); }
+  details summary { cursor:pointer; color:var(--accent); margin-top:10px; }
+  .watch { display:grid; grid-template-columns:1fr 300px 1fr; gap:14px; align-items:center; }
+  .btn-desc { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .btn-desc h3 { margin:0 0 4px; font-size:14px; }
+  .btn-desc .row { font-size:13px; }
+  .btn-desc .row span { color:var(--muted); display:inline-block; min-width:78px; }
+  .left .btn-desc { text-align:right; }
+  .left .btn-desc .row span { min-width:0; margin-right:6px; }
+  svg text { fill:var(--ink); font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  .banner { background:var(--warn-soft); color:var(--warn); border-radius:8px; padding:10px 14px; margin-bottom:16px; }
+  .ok { color:var(--dive); }
+  .err { color:#c0392b; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  ol.edit { list-style:none; margin:0; padding:0; max-width:560px; }
+  ol.edit li { display:flex; align-items:center; gap:8px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; margin:4px 0; background:var(--bg); }
+  ol.edit li .n { color:var(--muted); width:24px; text-align:right; font-size:13px; }
+  ol.edit li .nm { flex:1; }
+  ol.edit li.new { border-color:var(--accent); }
+  .ib { background:none; color:var(--ink); border:1px solid var(--line); padding:2px 8px; border-radius:5px; }
+  .ib:disabled { opacity:.3; }
+  .lock { font-size:12px; color:var(--dive); }
+  .addrow { margin-top:10px; display:flex; gap:8px; align-items:center; }
+  .bar { position:sticky; bottom:0; background:var(--card); border:1px solid var(--accent); border-radius:10px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:8px; }
+  .bar .msg { flex:1; min-width:200px; }
+  .result { white-space:pre-line; }
+  @media (max-width:820px){ .watch{grid-template-columns:1fr} ol.items{columns:1} ul.items{columns:2} .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wristmodes</h1>
+  <span class="device" id="device"></span>
+  <span style="flex:1"></span>
+  <label>Showing <select id="snap"></select></label>
+  <button id="read">Read from watch</button>
+  <button id="eject" class="secondary">Eject</button>
+  <span id="status"></span>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Per-run token written into this page by the server; it must accompany every change.
+const TOKEN = "__WRISTMODES_TOKEN__";
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, {...opts, headers: {...(opts.headers || {}), "X-Wristmodes-Token": TOKEN}});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || r.statusText);
+  return body;
+};
+let setup = null, buttons = null, tab = "buttons";
+let draft = null, lastPreview = null;   // edited lists; result of the last watch preview
+// When editing a saved mode: {name, allow_dive_removal, base: {glances, activities_and_apps, controls}}
+let editing = null;
+const STORE = "garminProfileEditor.v1";
+
+const shownNames = items => items.filter(i => i.shown).map(i => i.name);
+const controlNames = () => (setup.controls || []).map(c => c.name);
+const LIST_LABEL = {glances: "Glance loop", activities_and_apps: "Activities & Apps", controls: "Controls menu",
+                    watch_face: "Watch face"};
+const LIST_KEYS = Object.keys(LIST_LABEL);
+const watchLists = () => ({ glances: shownNames(setup.glances),
+  activities_and_apps: shownNames(setup.activities_apps), controls: controlNames(),
+  watch_face: shownNames(setup.watch_faces || []) });
+const baseline = () => editing ? editing.base : watchLists();
+const clone = o => JSON.parse(JSON.stringify(o));
+function resetDraft() {
+  draft = clone(baseline());
+  lastPreview = null;
+}
+function changedLists() {
+  const out = {}, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), base = baseline();
+  for (const k of LIST_KEYS)
+    if (!same(draft[k], base[k])) out[k] = draft[k];
+  return out;
+}
+// Unsaved edits survive a refresh or a closed tab until saved or undone.
+function persist() {
+  try { localStorage.setItem(STORE, JSON.stringify({editing, draft})); } catch {}
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (s && s.draft) { editing = s.editing; draft = s.draft; return true; }
+  } catch {}
+  return false;
+}
+async function startEdit(name) {
+  const p = await api(`/api/modes/${encodeURIComponent(name)}`);
+  const w = watchLists();
+  editing = { name: p.name, allow_dive_removal: !!p.allow_dive_removal,
+    base: { glances: p.glances || w.glances, activities_and_apps: p.activities_and_apps || w.activities_and_apps,
+            controls: p.controls || w.controls,
+            watch_face: p.watch_face ? [p.watch_face] : w.watch_face } };
+  resetDraft(); tab = "glances"; render();
+  status(`Editing mode "${p.name}". Use the Glance loop, Activities & Apps and Controls tabs.`, "ok");
+}
+function stopEdit() { editing = null; resetDraft(); }
+
+function listEditor(key, items, reorderOnly = false) {
+  const info = Object.fromEntries(items.map(i => [i.name, i]));
+  const list = draft[key], was = baseline()[key] || shownNames(items);
+  const others = items.filter(i => !list.includes(i.name)).map(i => i.name).sort();
+  const diveLocked = !(editing && editing.allow_dive_removal);
+  return `<ol class="edit">${list.map((n, k) => {
+      const it = info[n] || {};
+      return `<li class="${was.includes(n) ? "" : "new"}"><span class="n">${k + 1}.</span>
+        <span class="nm">${esc(n)}${itemTags(it)}${was.includes(n) ? "" : ' <span class="tag app">new</span>'}</span>
+        <button class="ib" data-act="up" data-key="${key}" data-i="${k}" ${k === 0 ? "disabled" : ""} title="Move up">↑</button>
+        <button class="ib" data-act="down" data-key="${key}" data-i="${k}" ${k === list.length - 1 ? "disabled" : ""} title="Move down">↓</button>
+        ${reorderOnly ? "" : it.dive && diveLocked ? '<span class="lock" title="Dive modes can\'t be removed here (only in modes set to allow it)">locked</span>'
+                  : `<button class="ib" data-act="rm" data-key="${key}" data-i="${k}" title="Remove">✕</button>`}</li>`;
+    }).join("")}</ol>
+    ${reorderOnly ? "" : `<div class="addrow"><select id="add-${key}"><option value="">Add…</option>
+      ${others.map(n => `<option>${esc(n)}</option>`).join("")}</select>
+      <button class="secondary" data-act="add" data-key="${key}">Add to end</button></div>`}`;
+}
+
+function editBar() {
+  const ch = Object.keys(changedLists()), n = ch.length;
+  if (editing) {
+    return `<div class="bar"><span class="msg">Editing mode <b>${esc(editing.name)}</b>: ${n ?
+        `<b>unsaved changes</b> (${ch.map(k => LIST_LABEL[k]).join(", ")}).` : "saved."}
+      ${lastPreview ? `<div class="result howto">${esc(lastPreview)}</div>` : ""}</span>
+    <button class="secondary" data-act="stopedit">Done editing</button>
+    <button class="secondary" data-act="reset" ${n ? "" : "disabled"}>Undo changes</button>
+    <button data-act="saveto" ${n ? "" : "disabled"}>Save to ${esc(editing.name)}</button>
+    <button class="secondary" data-act="saveprof">Save as new mode…</button>
+    <button class="secondary" data-act="preview">Compare with watch</button>
+    <button data-act="load">Load onto watch</button></div>`;
+  }
+  return `<div class="bar"><span class="msg">${n ? `<b>Edited:</b> ${ch.map(k => LIST_LABEL[k]).join(", ")}. Not on the watch yet.` :
+      `No edits. These lists match the watch.`}
+      ${lastPreview ? `<div class="result howto">${esc(lastPreview)}</div>` : ""}</span>
+    <button class="secondary" data-act="reset" ${n ? "" : "disabled"}>Undo edits</button>
+    <button class="secondary" data-act="saveprof" ${n ? "" : "disabled"}>Save as mode…</button>
+    <button class="secondary" data-act="preview" ${n ? "" : "disabled"}>Preview changes</button>
+    <button data-act="load" ${n ? "" : "disabled"}>Load onto watch</button></div>`;
+}
+// What Load/Preview send: a mode being edited sends its whole lists (and its name, so
+// its options such as "allow removing dive items" apply); otherwise only the edits.
+const loadBody = () => editing ? {mode: editing.name, ...draft} : changedLists();
+
+const postJSON = (url, body) => api(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+
+// Preview is offline (compares with the newest snapshot). Loading is ONE connection:
+// read the watch, send everything, eject.
+async function loadToWatch(body, send = true) {
+  const pre = await postJSON("/api/preview", body);
+  lastPreview = `Compared with ${pre.snapshot} (no watch needed for this):\n` + pre.changes.join("\n");
+  if (pre.empty) { status("Nothing to change.", "ok"); render(); return; }
+  render();
+  if (!send) { status("Preview only: nothing sent.", "ok"); return; }
+  const exp = (pre.experimental || []).length > 0;
+  if (exp && !confirm(`Experimental on this watch model: ${pre.experimental.map(k => LIST_LABEL[k]).join(", ")}.\n\n` +
+      `It hasn't been verified on your model yet. The app checks the file before sending it, and ` +
+      `takes a snapshot first. Check your watch afterwards` +
+      `${setup.dive_computer ? ", including your dive settings" : ""}.\n\nLoad it anyway?`)) { status(""); return; }
+  if (!confirm(`Load onto the watch:\n\n${pre.changes.join("\n")}\n\n` +
+      `1. Plug in the watch and wait for its connected screen.\n` +
+      `2. Press OK. In one go the app reads the watch, sends everything, and ejects it ` +
+      `(approve the Windows prompt).\n3. Unplug: the watch applies the changes.`)) { status(""); return; }
+  status("Reading, sending and ejecting… (about a minute)");
+  const r = await postJSON("/api/sync", {...body, experimental: exp});
+  lastPreview = r.empty ? `The watch already matched (${r.snapshot}).` :
+    `Sent and ejected (snapshot first: ${r.snapshot}):\n${r.changes.join("\n")}\nUnplug the watch to apply. ` +
+    `The result is checked automatically next time you read the watch.`;
+  status(r.empty ? "Nothing to send; ejected." : "Done. Unplug the watch.", "ok");
+  render();
+}
+
+document.addEventListener("change", ev => {
+  const f = ev.target.closest("[data-face]");
+  if (!f) return;
+  draft.watch_face = [f.dataset.face]; lastPreview = null; render();
+});
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const key = b.dataset.key, i = +b.dataset.i, L = key && draft[key];
+  try {
+    switch (b.dataset.act) {
+      case "up": [L[i - 1], L[i]] = [L[i], L[i - 1]]; break;
+      case "down": [L[i + 1], L[i]] = [L[i], L[i + 1]]; break;
+      case "rm": L.splice(i, 1); break;
+      case "add": { const v = $(`#add-${key}`).value; if (v) L.push(v); break; }
+      case "reset": resetDraft(); break;
+      case "stopedit": stopEdit(); break;
+      case "saveto": {
+        await api(`/api/modes/${encodeURIComponent(editing.name)}`, {method: "PUT",
+          headers: {"Content-Type": "application/json"}, body: JSON.stringify(draft)});
+        editing.base = clone(draft);
+        status(`Saved to mode "${editing.name}".`, "ok"); break;
+      }
+      case "saveprof": {
+        const name = (prompt("Name for the mode (e.g. Weekend):") || "").trim(); if (!name) return;
+        const existing = (await api("/api/modes")).map(p => p.name);
+        if (existing.includes(name)) {
+          if (!confirm(`A mode called "${name}" exists. Replace its lists with these? (Its other options are kept.)`)) return;
+          await api(`/api/modes/${encodeURIComponent(name)}`, {method: "PUT",
+            headers: {"Content-Type": "application/json"}, body: JSON.stringify(draft)});
+        } else {
+          // A copy of a mode keeps its "allow removing dive items" choice.
+          await postJSON("/api/modes", {name, snapshot: setup.snapshot, ...draft,
+            allow_dive_removal: !!(editing && editing.allow_dive_removal)});
+        }
+        status(`Saved mode "${name}".`, "ok");
+        editing = {name, allow_dive_removal: !!(editing && editing.allow_dive_removal), base: clone(draft)};
+        break;
+      }
+      case "preview": await loadToWatch(loadBody(), false); return;
+      case "load": await loadToWatch(loadBody(), true); return;
+      case "loadprof": await loadToWatch({mode: b.dataset.p}, true); return;
+      case "editprof": await startEdit(b.dataset.p); return;
+      default: return;
+    }
+    lastPreview = null; render();
+  } catch (e) { status(e.message, "err"); }
+});
+
+const TABS = [
+  ["buttons", "Buttons"], ["glances", "Glance loop"], ["acts", "Activities & Apps"],
+  ["controls", "Controls menu"], ["faces", "Watch face"], ["sports", "Activity profiles"], ["settings", "Settings"],
+  ["profiles", "Saved modes"],
+];
+
+function status(msg, cls = "") { $("#status").className = cls; $("#status").textContent = msg; }
+
+function howto(key) {
+  const l = buttons.lists[key];
+  return l && l.edit_on_watch ? `<p class="howto">On the watch: <b>${esc(l.edit_on_watch)}</b></p>` : "";
+}
+
+function itemTags(a) {
+  return (a.dive && setup.dive_computer ? '<span class="tag dive">dive</span>' : "") +
+         (a.kind === "app" ? '<span class="tag app">app</span>' : "");
+}
+
+const CAP_LABEL = {read: "Reading the watch", glances: "Glance loop", activities_and_apps: "Activities & Apps",
+                   controls: "Controls menu"};
+function capabilityCard() {
+  const dp = setup.device_profile, caps = dp.capabilities;
+  const row = ([k, c]) => `<tr><th>${CAP_LABEL[k]}</th><td>${esc(c.status)}${c.firmware ? ` (firmware ${esc(c.firmware)})` : ""}</td>
+    <td class="howto">${esc(c.note || "")}</td></tr>`;
+  return `<h3 style="font-size:14px;margin:14px 0 4px">What this app can do on the ${esc(dp.name)}</h3>
+    ${dp.known ? "" : `<p class="howto">This model hasn't been verified yet. Loading lists needs your OK each time.</p>`}
+    <table><tbody>${Object.entries(caps).map(row).join("")}</tbody></table>`;
+}
+
+const views = {
+  buttons() {
+    const cards = `<div class="grid2">${["glances","activities","controls","backup"].filter(k => buttons.lists[k]).map(k => {
+        const l = buttons.lists[k];
+        return `<div class="card"><h2>${esc(l.title)}</h2><p class="hint">${esc(l.what)}</p>${howto(k)}</div>`; }).join("")}</div>`;
+    if (!(buttons.buttons || []).length) return `<div class="card"><h2>${esc(setup.device)}</h2>
+      <p class="hint">There's no button map for this model yet, so this tab only describes the lists.</p>
+      ${capabilityCard()}</div>${cards}`;
+    const b = Object.fromEntries(buttons.buttons.map(x => [x.id, x]));
+    const desc = x => `<div class="btn-desc"><h3>${esc(x.name)}</h3>
+      <div class="row"><span>Press</span>${esc(x.press)}</div>
+      ${x.double_press ? `<div class="row"><span>Press twice</span>${esc(x.double_press)}</div>` : ""}
+      ${x.hold ? `<div class="row"><span>Hold</span>${esc(x.hold)}</div>` : ""}</div>`;
+    return `<div class="card"><h2>What each button does</h2>
+      <p class="hint">From the watch face. "Hold" actions marked default can be changed under <b>Hold MENU &gt; System &gt; Hot Keys</b>.</p>
+      <div class="watch">
+        <div class="left">${desc(b.light)}${desc(b.up)}${desc(b.down)}</div>
+        <svg viewBox="-50 0 340 240" role="img" aria-label="Watch with five buttons">
+          <circle cx="120" cy="120" r="88" fill="none" stroke="currentColor" stroke-width="3" opacity=".6"/>
+          <circle cx="120" cy="120" r="74" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/>
+          ${[["LIGHT",-150,"end"],["UP·MENU",180,"end"],["DOWN",150,"end"],["START",-30,"start"],["BACK",30,"start"]].map(([t,deg,anchor]) => {
+            const r = deg*Math.PI/180, x=120+92*Math.cos(r), y=120+92*Math.sin(r), lx=120+104*Math.cos(r), ly=120+104*Math.sin(r);
+            return `<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="3" fill="var(--accent)"/>
+                    <text x="${lx}" y="${ly+16}" text-anchor="${anchor}">${t}</text>`; }).join("")}
+          <text x="120" y="116" text-anchor="middle" opacity=".7">${esc(setup.device)}</text>
+          <text x="120" y="134" text-anchor="middle" opacity=".5">fw ${esc(setup.firmware)}</text>
+        </svg>
+        <div>${desc(b.start)}${desc(b.back)}</div>
+      </div>${capabilityCard()}</div>${cards}`;
+  },
+
+  glances() {
+    return `<div class="card"><h2>Glance loop: ${draft.glances.length} glances</h2>
+      <p class="hint">Press UP or DOWN on the watch face to scroll through these, in this order.
+      Rearrange them here, then load them onto the watch.</p>${howto("glances")}
+      ${listEditor("glances", setup.glances)}</div>${editBar()}`;
+  },
+
+  acts() {
+    return `<div class="card"><h2>Activities & Apps: ${draft.activities_and_apps.length} favorites</h2>
+      <p class="hint">Press START to open this list. These are your favorites, in this order.
+      ${setup.dive_computer ? `<span class="tag dive">dive</span> marks dive modes (locked: they can be moved but not removed),` : ""}
+      <span class="tag app">app</span> marks tools that aren't recorded activities.</p>${howto("activities")}
+      ${listEditor("activities_and_apps", setup.activities_apps)}</div>${editBar()}`;
+  },
+
+  controls() {
+    const c = setup.controls || [];
+    const items = c.map(x => ({name: x.name, shown: true}));
+    const note = {
+      applied: "This order was sent from the PC and the watch applied it. The watch's settings file hasn't caught up yet, which is normal.",
+      pending: "A change from the PC is still waiting on the watch: unplug it to apply.",
+      confirmed: "The watch's settings file confirms the last order sent from the PC.",
+    }[setup.controls_status];
+    const cap = setup.device_profile.capabilities.controls;
+    if (cap.status === "unsupported") return `<div class="card"><h2>Controls menu</h2>
+      <p class="hint">Not available for this model yet: ${esc(cap.note)}</p></div>`;
+    return `<div class="card"><h2>Controls menu: ${c.length} shortcuts</h2>
+      <p class="hint">${esc(setup.device_profile.controls_hint)}
+      Re-ordering only for now: adding or removing shortcuts needs IDs for shortcuts that aren't in your menu yet.</p>${howto("controls")}
+      ${cap.status === "experimental" ? `<p class="howto">Experimental on this model: ${esc(cap.note)}</p>` : ""}
+      ${note ? `<p class="howto">${esc(note)}</p>` : ""}
+      ${listEditor("controls", items, true)}</div>${editBar()}`;
+  },
+
+  faces() {
+    const faces = setup.watch_faces || [], cap = setup.device_profile.capabilities.watch_face;
+    if (!draft.watch_face) draft.watch_face = watchLists().watch_face;
+    const now = (draft.watch_face || [])[0], was = (baseline().watch_face || [])[0];
+    return `<div class="card"><h2>Watch face</h2>
+      <p class="hint">Pick the Connect IQ face this ${editing ? "mode" : "watch"} should use. Install new faces
+      with the Connect IQ app on your phone first; they show up here after the next read.
+      Garmin's built-in faces can't be selected yet.</p>
+      ${cap.status === "experimental" ? `<p class="howto">Experimental on this model: ${esc(cap.note)}</p>` : ""}
+      ${faces.length ? `<ol class="edit">${faces.map(f => `<li class="${f.name === now && now !== was ? "new" : ""}">
+          <label><input type="radio" name="face" data-face="${esc(f.name)}" ${f.name === now ? "checked" : ""}>
+          ${esc(f.name)}${f.shown ? ' <span class="tag app">on the watch now</span>' : ""}</label></li>`).join("")}</ol>`
+        : "<p>No Connect IQ faces installed.</p>"}</div>${editBar()}`;
+  },
+
+  sports() {
+    const rows = setup.sport_profiles;
+    return `<div class="card"><h2>Activity profiles: ${rows.length}</h2>
+      <p class="hint">Each activity keeps its own settings (data screens, alerts, GPS…) in its own file on the watch.
+      ${setup.dive_computer ? "Dive modes are shown here; their settings are never written by this app." : ""}</p>
+      <table><thead><tr><th>Activity</th><th>Type</th><th>File on watch</th></tr></thead><tbody>
+      ${rows.map(p => `<tr><td>${esc(p.name)}${p.is_dive ? '<span class="tag dive">dive</span>' : ""}</td>
+        <td>${esc(p.sport.replace(/_/g," "))}${p.sub_sport && p.sub_sport !== "generic" ? " / " + esc(p.sub_sport.replace(/_/g," ")) : ""}</td>
+        <td class="howto">${esc(p.file)}</td></tr>`).join("")}</tbody></table></div>`;
+  },
+
+  settings() {
+    const s = Object.entries(setup.device_settings);
+    return `<div class="card"><h2>General settings</h2>
+      <p class="hint">Only the settings with publicly documented meanings are shown so far. More will be added as they're identified.</p>
+      <table><tbody>${s.map(([k,v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="card"><h2>Changes made on the watch</h2>
+      <p class="hint">The watch logs every setting you change on it. To teach this app new settings without tests:
+      change several things on the watch in one go, note what you changed, connect once (Read from watch),
+      then name each one below.</p>
+      <div id="hist" class="hint">Loading…</div></div>`;
+  },
+
+  profiles() {
+    return `<div class="card"><h2>Save what's shown as a mode</h2>
+      <p class="hint">Saves the watch's current glance loop, START list and controls as a new mode
+      (a readable file in the data folder's <code>modes</code> folder). Nothing is written to the watch. To change an
+      existing mode, use its <b>Edit</b> button below.</p>
+      <input id="pname" placeholder="Mode name, e.g. Weekend" size="28">
+      <input id="pnote" placeholder="Note (optional)" size="36">
+      <button id="psave">Save mode</button> <span id="pmsg"></span></div>
+      <div class="card"><h2>Saved modes</h2><div id="plist" class="hint">Loading…</div></div>
+      <div id="pview"></div>`;
+  },
+};
+
+async function afterRender() {
+  if (tab === "settings") return renderHistory();
+  if (tab !== "profiles") return;
+  const list = await api("/api/modes");
+  $("#plist").innerHTML = list.length ? `<table><thead><tr><th>Name</th><th>Note</th><th>Saved</th><th></th></tr></thead><tbody>
+    ${list.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.note)}</td><td>${esc(p.created)}</td>
+      <td><button class="secondary" data-act="editprof" data-p="${esc(p.name)}">Edit</button>
+          <button class="secondary" data-p="${esc(p.name)}">Compare with watch</button>
+          <button data-act="loadprof" data-p="${esc(p.name)}">Load onto watch</button>
+          ${(p.todo || []).length ? `<div class="howto">Still to do: ${p.todo.map(esc).join("; ")}</div>` : ""}</td></tr>`).join("")}</tbody></table>`
+    : "No modes yet.";
+  document.querySelectorAll("[data-p]:not([data-act])").forEach(b => b.onclick = () => compare(b.dataset.p));
+  $("#psave").onclick = async () => {
+    const name = $("#pname").value.trim();
+    if (!name) return;
+    try {
+      await api("/api/modes", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({name, note: $("#pnote").value, snapshot: setup.snapshot})});
+      $("#pmsg").className = "ok"; $("#pmsg").textContent = "Saved."; render();
+    } catch (e) { $("#pmsg").className = "err"; $("#pmsg").textContent = e.message; }
+  };
+}
+
+async function renderHistory() {
+  const h = await api("/api/history");
+  if (!h.length) { $("#hist").textContent = "No changes logged yet."; return; }
+  // Group by setting so each unnamed setting gets one name box.
+  $("#hist").innerHTML = `<table><thead><tr><th>When</th><th>Setting</th><th>New value</th><th>Name</th></tr></thead><tbody>
+    ${h.slice(0, 80).map(r => `<tr><td class="howto">${esc((r.time || "").replace("T", " ").slice(0, 16))}</td>
+      <td>${esc(r.where)} · field ${esc(r.field ?? "")}${r.element != null ? `[${esc(r.element)}]` : ""}</td>
+      <td>${esc(r.value)}</td>
+      <td>${r.key ? `<input data-label="${esc(r.key)}" value="${esc(r.label)}" placeholder="name this…" size="22">`
+                  : esc(r.label)}</td></tr>`).join("")}</tbody></table>`;
+  document.querySelectorAll("[data-label]").forEach(inp => inp.onchange = async () => {
+    try { await postJSON("/api/labels", {key: inp.dataset.label, name: inp.value}); status("Name saved.", "ok"); renderHistory(); }
+    catch (e) { status(e.message, "err"); }
+  });
+}
+
+async function compare(name) {
+  const p = await api(`/api/modes/${encodeURIComponent(name)}?compare_to=${encodeURIComponent(setup.snapshot)}`);
+  const c = p._compare;
+  const part = (title, d) => {
+    const same = !d.add.length && !d.remove.length && !d.order_differs;
+    return `<h3 style="font-size:14px;margin:12px 0 4px">${title}</h3>` + (same ? `<p class="ok">Same as what's shown.</p>` :
+      `${d.add.length ? `<p>Would add: ${d.add.map(esc).join(", ")}</p>` : ""}
+       ${d.remove.length ? `<p>Would remove: ${d.remove.map(esc).join(", ")}</p>` : ""}
+       ${d.order_differs ? `<p>Order differs.</p>` : ""}`);
+  };
+  $("#pview").innerHTML = `<div class="card"><h2>Mode "${esc(p.name)}" vs ${esc(setup.snapshot)}</h2>
+    ${part("Glance loop", c.glances)}${part("Activities & Apps", c.activities_and_apps)}
+    ${c.controls ? part("Controls menu", c.controls) : '<p class="howto">This mode has no controls menu (saved before controls were added).</p>'}</div>`;
+}
+
+function render() {
+  $("#tabs").innerHTML = TABS.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join("");
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  const sentAt = Object.values(setup.sent || {}).sort().pop();
+  $("#device").textContent = `${setup.device} · firmware ${setup.firmware}` +
+    (sentAt ? ` · includes changes sent ${sentAt.replace("T", " ")} (applied when you unplugged)` : "");
+  $("#main").innerHTML = (editing && ["glances", "acts", "controls", "faces"].includes(tab) ?
+      `<div class="banner">Editing mode <b>${esc(editing.name)}</b>. These lists are the mode, not the watch.
+       Save to keep them; Load onto watch to send them.</div>` : "") + views[tab]();
+  afterRender().catch(e => status(e.message, "err"));
+  persist();
+}
+
+let restored = false;
+async function loadSnap(name) {
+  setup = await api(`/api/setup/${encodeURIComponent(name)}`);
+  buttons = await api(`/api/buttons?snapshot=${encodeURIComponent(name)}`);
+  if (!restored && restore()) {
+    restored = true;
+    if (Object.keys(changedLists()).length) status(editing ? `Restored unsaved changes to mode "${editing.name}".`
+                                                            : "Restored your unsaved edits.", "ok");
+  } else {
+    restored = true;
+    if (!editing) resetDraft();
+  }
+  render();
+}
+
+async function refreshSnaps(select) {
+  const snaps = await api("/api/snapshots");
+  $("#snap").innerHTML = snaps.map(s => `<option>${esc(s)}</option>`).join("");
+  if (select) $("#snap").value = select;
+  if (snaps.length) await loadSnap($("#snap").value);
+  else $("#main").innerHTML = `<div class="card"><h2>No snapshots yet</h2>
+    <p class="hint">1. On the watch, set <b>USB Mode</b> to <b>MTP</b> (in its system settings).<br>
+    2. Plug it into this PC and wait until it shows it's connected (up to about a minute).<br>
+    3. Press <b>Read from watch</b>. This only copies the watch's settings files to your PC; nothing on the watch changes.</p></div>`;
+}
+
+$("#snap").onchange = e => loadSnap(e.target.value);
+$("#read").onclick = async () => {
+  $("#read").disabled = true; status("Reading the watch… (about a minute)");
+  try {
+    const r = await api("/api/read-watch", {method:"POST"});
+    status(r.warnings.length ? `Read with warnings: ${r.warnings.join("; ")}` : "Read OK.", r.warnings.length ? "err" : "ok");
+    await refreshSnaps(r.snapshot);
+  } catch (e) { status(e.message, "err"); }
+  $("#read").disabled = false;
+};
+$("#eject").onclick = async () => {
+  status("Ejecting… approve the Windows prompt.");
+  try { const r = await api("/api/eject", {method:"POST"}); status(r.result, "ok"); }
+  catch (e) { status(e.message, "err"); }
+};
+
+(async () => { await refreshSnaps(); })().catch(e => status(e.message, "err"));
+</script>
+</body>
+</html>

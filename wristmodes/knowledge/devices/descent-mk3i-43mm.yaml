@@ -1,0 +1,66 @@
+# Descent Mk3i 43mm: the model wristmodes was built and verified on.
+# A device file says what this app knows about one watch model and what it may write.
+# capabilities: verified = tested on this model (firmware noted); experimental = allowed
+# only after the user opts in; unsupported = refused. See knowledge/devices/_default.yaml
+# for models without a file, and CONTRIBUTING for how to add one.
+name: Descent Mk3i 43mm
+part_numbers: ["006-B4222-00"]
+dive_computer: true
+buttons: descent-mk3
+capabilities:
+  read: {status: verified, firmware: "28.04"}
+  glances: {status: verified, firmware: "28.04"}
+  activities_and_apps: {status: verified, firmware: "28.04"}
+  watch_face:
+    status: verified
+    firmware: "28.04"
+    note: >-
+      Connect IQ faces only (the active one is the face that isn't hidden in the app
+      registry; a switch was confirmed on the watch 2026-12-08). Built-in Garmin faces
+      can't be selected yet.
+  controls:
+    status: experimental
+    firmware: "28.04"
+    note: >-
+      The watch applies a sent order but doesn't save it: the next controls edit made on
+      the watch can bring back the old order.
+controls:
+  hint: >-
+    Hold LIGHT (while wearing the watch) to open the dial. Order here = order round the
+    dial (the dial starts showing at #15). Off the wrist the watch shows a different,
+    fixed set instead.
+  # Controls menu (hold LIGHT) = Settings.fit device_settings field 104: an ordered list
+  # of control IDs (unused slots empty). Confirmed 2026-12-04 by a diff test: moving
+  # Touch up one spot in Hold MENU > Appearance > Controls swapped entries 6 and 7.
+  # Names come from the on-wrist hold-LIGHT ring read in order (it starts showing at
+  # field entry 14). Descent Mk3i 43mm, fw 28.04.
+  # confidence: "tested" = moved on the watch and seen in the diff; "confirmed" = order
+  # matched against both the hold-LIGHT ring and Appearance > Controls (2026-12-04).
+  # Off-wrist the watch shows a different, fixed controls set (Power off, Touch,
+  # Flashlight, Lock device, Assistance, Kill switch); that set is not this field.
+  field: device_settings.104
+  # connect: the id Garmin Connect uses in device settings `controlsMenuList` (index = the
+  # same position as on the watch). Connect's list has no entries for positions 0-2
+  # (Power off, Battery Saver, Music Controls); seen 2026-12-04.
+  ids:
+    0:  {name: Power off, confidence: confirmed}
+    2:  {name: Do Not Disturb, confidence: confirmed, connect: DO_NOT_DISTURB}
+    3:  {name: Find My Phone, confidence: confirmed, connect: FIND_MY_PHONE}
+    4:  {name: Music Controls, confidence: confirmed}
+    6:  {name: Save Location, confidence: confirmed, connect: SAVE_LOCATION}
+    11: {name: Flashlight, confidence: confirmed, connect: FLASHLIGHT}
+    15: {name: Brightness, confidence: confirmed, connect: BRIGHTNESS}
+    30: {name: Pool Mode, confidence: confirmed, connect: POOL_MODE}
+    33: {name: Battery Saver, confidence: confirmed}
+    50: {name: Sleep Mode, confidence: confirmed, connect: SLEEP_MODE}
+    52: {name: Touch, confidence: tested, connect: TOUCH}
+    54: {name: Clocks, confidence: confirmed, connect: CLOCKS_APP}
+    55: {name: Display, confidence: confirmed, connect: DISPLAY_ENABLED}
+    57: {name: Reference Point, confidence: confirmed, connect: REFERENCE_POINT}
+    63: {name: Weather, confidence: confirmed, connect: WEATHER}
+    73: {name: Auto Dive, confidence: confirmed, connect: AUTO_DIVE}
+    # inferred 2026-12-08: added on the watch as entries 16-18 (ids 71, 13, 38, in that
+    # order); Connect's controlsMenuList showed MESSENGER, STOPWATCH, NOTIFICATION at 16-18.
+    13: {name: Stopwatch, confidence: inferred, connect: STOPWATCH}
+    38: {name: Notifications, confidence: inferred, connect: NOTIFICATION}
+    71: {name: Messenger, confidence: inferred, connect: MESSENGER}

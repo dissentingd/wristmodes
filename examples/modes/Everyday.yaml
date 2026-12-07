@@ -1,0 +1,20 @@
+# Example mode for a Descent Mk3i. Copy it into the modes folder of your data folder
+# (run `wristmodes where`), then edit it in the editor. Names must match your watch.
+name: Everyday
+note: Health and daily activity; dive modes stay where they are.
+glances:
+- Weather
+- Steps
+- Heart Rate
+- Body Battery
+- Sleep Score
+- Stress
+- Calendar
+activities_and_apps:
+- Walk
+- Run
+- Bike
+- Pool Swim
+- Single-Gas
+- Multi-Gas
+- Map

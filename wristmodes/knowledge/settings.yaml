@@ -1,0 +1,18 @@
+# Device settings shown in the Settings tab: FIT field name -> label, and how values read.
+# Only fields with publicly documented meanings (the FIT SDK names them).
+fields:
+  time_mode: Time format
+  date_mode: Date format
+  backlight_mode: Backlight
+  mounting_side: Wrist
+  activity_tracker_enabled: {label: Activity tracking, on_off: true}
+  move_alert_enabled: {label: Move alert, on_off: true}
+  autosync_min_steps: Auto-sync after steps
+  autosync_min_time: Auto-sync after minutes
+  tap_interface: Tap interface
+  tap_sensitivity: Tap sensitivity
+  lactate_threshold_autodetect_enabled: {label: Lactate threshold auto-detect, on_off: true}
+# Raw FIT enum words -> plain words (anything else: underscores become spaces).
+values:
+  hour12: 12-hour
+  hour24: 24-hour

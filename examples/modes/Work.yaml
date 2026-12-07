@@ -1,0 +1,14 @@
+# Example mode for a Descent Mk3i: a quiet setup for office days.
+name: Work
+note: Calendar and notifications first; few activities.
+glances:
+- Calendar
+- Notifications
+- Weather
+- Alt. Time Zones
+- Steps
+activities_and_apps:
+- Walk
+- Single-Gas
+- Multi-Gas
+- Navigate

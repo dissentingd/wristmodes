@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "wristmodes": {
+      "type": "stdio",
+      "command": "wristmodes-mcp",
+      "args": []
+    }
+  }
+}

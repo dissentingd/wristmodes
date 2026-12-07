@@ -1,0 +1,18 @@
+# Example mode for a Descent Mk3i on a dive trip.
+name: Dive-trip
+note: Dive glances and dive modes first.
+glances:
+- Dive Log
+- Surface Interval
+- Dive Readiness
+- Tides
+- Weather
+- Sunrise & Sunset
+activities_and_apps:
+- Single-Gas
+- Multi-Gas
+- Gauge
+- Apnea
+- Snorkel
+- Open Water
+- Plan Dive

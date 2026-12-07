@@ -1,0 +1,51 @@
+# Descent Mk3 / Mk3i buttons and menu paths, summarised from Garmin's Descent Mk3
+# Series Owner's Manual (webhelp GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326, v8, Sep 2026).
+# Hold actions marked "default" can be reassigned under System > Hot Keys.
+buttons:
+  - id: light
+    name: LIGHT
+    position: top left
+    press: Turn the watch on, or light up the screen
+    double_press: Flashlight on
+    hold: Controls menu (default)
+  - id: up
+    name: UP / MENU
+    position: middle left
+    press: Scroll up through glances and menus
+    hold: Main menu (settings)
+  - id: down
+    name: DOWN
+    position: bottom left
+    press: Scroll down through glances and menus
+    hold: Music controls (default)
+  - id: start
+    name: START / STOP
+    position: top right
+    press: Open the activity list (your favorites first); start or stop an activity; select in menus
+  - id: back
+    name: BACK / LAP
+    position: bottom right
+    press: Go back; record a lap during an activity
+    hold: Recently used apps (default)
+
+lists:
+  glances:
+    title: Glance loop
+    what: The screens you scroll through with UP/DOWN from the watch face.
+    edit_on_watch: Hold MENU > Appearance > Glances
+  activities:
+    title: Activities & Apps
+    what: Opened with START. Favorites appear at the top. The rest are reached through the list's full set.
+    edit_on_watch: Hold MENU > Activities & Apps > (activity) > Set as Favorite / Reorder
+  controls:
+    title: Controls menu
+    what: Shortcuts opened by holding LIGHT (flashlight, airplane mode, alarms, Auto Dive...).
+    edit_on_watch: Hold MENU > Appearance > Controls
+  hot_keys:
+    title: Hot keys
+    what: What holding each button (or a button combination) does.
+    edit_on_watch: Hold MENU > System > Hot Keys
+  backup:
+    title: Back Up & Restore
+    what: Backs settings up to Garmin Connect (automatic or "Back Up Now"); restore a chosen backup from the Connect app, and the watch restarts with it.
+    edit_on_watch: Hold MENU > System > Back Up & Restore

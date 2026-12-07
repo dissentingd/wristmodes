@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+# Never commit files copied off a watch (serial number, unlock codes, health data).
+snapshots/
+wristmodes-report-*.md
+# Local notes
+CLAUDE.md
+.claude/
+.mcp.json

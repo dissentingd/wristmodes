@@ -1,0 +1,15 @@
+# Descriptions of the lists, for models without their own button map.
+buttons: []
+lists:
+  glances:
+    title: Glance loop
+    what: The screens you scroll through from the watch face.
+  activities:
+    title: Activities & Apps
+    what: The activity list opened from the watch face. Favorites appear at the top.
+  controls:
+    title: Controls menu
+    what: Shortcuts in the controls menu.
+  backup:
+    title: Back Up & Restore
+    what: Many models can back their settings up to Garmin Connect and restore them from there.

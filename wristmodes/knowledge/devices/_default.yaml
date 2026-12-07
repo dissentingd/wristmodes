@@ -1,0 +1,28 @@
+# Used for any watch model without its own file in this folder.
+# Reading works on any Garmin with the same files. Loading lists is experimental (the
+# user has to opt in) until someone verifies the model and adds a device file.
+name: null              # use the name the watch reports
+part_numbers: []
+dive_computer: null     # decide from the activity profiles (any dive sport = dive computer)
+buttons: null           # no button map: the Buttons tab shows only the list descriptions
+capabilities:
+  read: {status: experimental, note: "Not verified on this model yet."}
+  glances:
+    status: experimental
+    note: >-
+      Not verified on this model yet. Loading uses the same file format as on verified
+      models, and the app checks the file before sending it.
+  activities_and_apps:
+    status: experimental
+    note: >-
+      Not verified on this model yet. Loading uses the same file format as on verified
+      models, and the app checks the file before sending it.
+  watch_face:
+    status: experimental
+    note: >-
+      Connect IQ faces only, not verified on this model yet. Built-in Garmin faces can't be
+      selected yet.
+  controls:
+    status: unsupported
+    note: The app doesn't know which control is which on this model yet.
+controls: null
