@@ -34,8 +34,13 @@ activity settings. Custom activities must be created on the watch first.
 
 ## Install
 
-Wristmodes isn't on PyPI yet. Install it from GitHub, with
-[pipx](https://pipx.pypa.io/):
+With [pipx](https://pipx.pypa.io/):
+
+```
+pipx install "wristmodes[mcp]"
+```
+
+The newest unreleased version, straight from GitHub:
 
 ```
 pipx install "wristmodes[mcp] @ git+https://github.com/dissentingd/wristmodes"

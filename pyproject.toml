@@ -4,15 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wristmodes"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Switchable setups (modes) for Garmin watches, edited on the PC. Not affiliated with Garmin."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+authors = [{name = "dissentingd"}]
 requires-python = ">=3.11"
+keywords = ["garmin", "watch", "descent", "fit", "mtp", "connect-iq", "mcp"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
-    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Utilities",
 ]
 dependencies = [
     "fastapi>=0.110",
@@ -20,6 +30,11 @@ dependencies = [
     "PyYAML>=6.0",
     "garmin-fit-sdk>=21.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/dissentingd/wristmodes"
+Issues = "https://github.com/dissentingd/wristmodes/issues"
+Documentation = "https://github.com/dissentingd/wristmodes/blob/main/docs/ARCHITECTURE.md"
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.0"]
