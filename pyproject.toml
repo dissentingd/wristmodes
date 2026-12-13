@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wristmodes"
-version = "0.1.0"
+version = "0.2.0"
 description = "Switchable setups (modes) for Garmin watches, edited on the PC. Not affiliated with Garmin."
 readme = "README.md"
 license = "MIT"
