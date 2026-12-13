@@ -23,7 +23,16 @@ capabilities:
     firmware: "28.04"
     note: >-
       The watch applies a sent order but doesn't save it: the next controls edit made on
-      the watch can bring back the old order.
+      the watch can bring back the old order. Use `wristmodes restore` (controls_restore)
+      for an order that sticks.
+  controls_restore:
+    status: verified
+    firmware: "28.04"
+    note: >-
+      `wristmodes restore`: the watch's own backup with only the controls order changed.
+      The order survived three nightly backups (2026-12-10..13). The watch asks for
+      setup again (language, a new PIN, time zone, dive disclaimer); run
+      `restore --finish` afterwards to put back Connect IQ app settings.
 controls:
   hint: >-
     Hold LIGHT (while wearing the watch) to open the dial. Order here = order round the

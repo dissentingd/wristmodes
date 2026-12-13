@@ -101,6 +101,12 @@ def push_file(data: bytes, name: str, folder: str) -> str:
         return _ps("push", "-Src", str(f), "-To", folder, timeout=180)
 
 
+def take_file(rel: str, dest: Path) -> str:
+    r"""Move one file off the watch (e.g. Apps\SETTINGS\X.SET) into dest, which keeps it.
+    Used to replace a file: take the old one, then push_file the new one."""
+    return _ps("take", "-From", rel, "-Dest", str(dest), timeout=180)
+
+
 def push_newfile(data: bytes, name: str) -> str:
     """Put a settings-change FIT file into GARMIN/NewFiles."""
     with tempfile.TemporaryDirectory() as d:

@@ -25,6 +25,7 @@ class Entry:
     hidden: bool
     id: str = ""
     native: int | None = None
+    file: str = ""      # Connect IQ program name (e.g. GC4A4153): Apps/<file>.PRG, Apps/SETTINGS/<file>.SET
 
 
 def _varint(b: bytes, i: int) -> tuple[int, int]:
@@ -71,11 +72,12 @@ def parse(data: bytes) -> list[Entry]:
                     elif f == 2: d["kind"] = KINDS.get(v, str(v))
                     elif f == 3: d["name"] = v.decode("utf-8", "replace")
                     elif f == 4: d["hidden"] = bool(v)
+                    elif f == 6 and wt == 2: d["file"] = v.decode("ascii", "replace")
                     elif f == 8: d["native"] = v
                 kind = d.get("kind", "?")
                 out.append(Entry(pos=counts.get(kind, 0), kind=kind, name=d.get("name", "?"),
                                  hidden=d.get("hidden", False), id=d.get("id", ""),
-                                 native=d.get("native")))
+                                 native=d.get("native"), file=d.get("file", "")))
                 counts[kind] = counts.get(kind, 0) + 1
     return out
 

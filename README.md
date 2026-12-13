@@ -19,7 +19,8 @@ local web page, and load one onto the watch with one USB connection.
 | Read the watch's setup | verified | experimental |
 | Glance loop (order, which are shown) | verified | experimental, needs your OK |
 | START list favorites (order, which are favorites) | verified | experimental, needs your OK |
-| Controls menu (order only) | experimental: the watch may restore its old order | not supported |
+| Controls menu (order only), with a normal load | experimental: the watch may bring back its old order | not supported |
+| Controls menu (order only), with `wristmodes restore` | verified: the order sticks (setup prompts, see below) | not supported |
 | Watch face (Connect IQ faces) | verified | experimental, needs your OK |
 
 Not supported yet: Garmin's built-in watch faces, notification settings, adding or removing controls,
@@ -75,6 +76,29 @@ folder of your data folder (`wristmodes where` shows it) and edit it in the edit
 
 Command line: `wristmodes --help`. How it works inside: `docs/ARCHITECTURE.md`. For AI assistants there is an MCP server
 (`wristmodes-mcp`, e.g. `claude mcp add wristmodes -- wristmodes-mcp`).
+
+## Changing the controls order so it sticks (restore)
+
+A normal load changes the controls order only until the watch rewrites its settings. To
+make it stick, `wristmodes restore` sends the watch's own settings backup with only the
+controls order changed, and the watch restores it. This is heavier than a load:
+
+1. On the watch: hold MENU > System > Back Up & Restore > **Back Up Now**. A restore
+   replaces everything in the backup, so the app refuses a backup older than 30 minutes,
+   older than your last load, or older than a setting you changed on the watch.
+2. Connect the watch and run `wristmodes restore --mode NAME --send` (NAME: a saved mode
+   with a controls list). It takes a snapshot, builds and checks the file, sends it and
+   ejects the watch.
+3. Unplug. The watch says it found a backup: approve the restore. It restarts (this
+   takes a while), then asks again for the language, **a new PIN** if you use one, the
+   alternate time zone and the dive disclaimer.
+4. Check the new PIN once before connecting the watch again: take it off and put it back
+   on, and unlock it. If the PIN doesn't work, reset it in the Garmin Connect app.
+5. Connect the watch and run `wristmodes restore --finish`. The restore deletes or
+   resets some Connect IQ app settings (watch faces, for example); this puts them back
+   from the snapshot taken before the restore.
+
+Verified on the Descent Mk3i (firmware 28.04); other models are refused until verified.
 
 ## Troubleshooting
 

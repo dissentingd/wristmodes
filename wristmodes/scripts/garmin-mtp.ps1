@@ -3,13 +3,15 @@
 #   .\garmin-mtp.ps1 list [-Depth 3]                         # tree of the GARMIN folder
 #   .\garmin-mtp.ps1 copy -Dest <dir> [-Paths Settings,Sports]  # copy folders/files out
 #   .\garmin-mtp.ps1 push -Src <file> -To Apps               # send a NEW file (refuses to overwrite)
+#   .\garmin-mtp.ps1 take -From Apps\SETTINGS\X.SET -Dest <dir>  # MOVE a file off the watch (kept in <dir>)
 #   .\garmin-mtp.ps1 eject                                  # close the connection before unplugging (admin)
 # -Unit <unit id>: which watch, when more than one Garmin device is plugged in. Garmin's
 # USB serial number is the unit id in hex (e.g. USB\VID_091E&PID_xxxx\0000075BCD15 for unit id 123456789).
 param(
-    [Parameter(Mandatory)][ValidateSet('list', 'copy', 'push', 'eject')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('list', 'copy', 'push', 'take', 'eject')][string]$Action,
     [string]$Src,           # push: local file to send
     [string]$To,            # push: folder under GARMIN, e.g. Apps
+    [string]$From,          # take: file under GARMIN, e.g. Apps\SETTINGS\X.SET
     [int]$Depth = 3,
     [string]$Unit,          # decimal unit id (optional)
     [string]$Dest,
@@ -148,6 +150,24 @@ switch ($Action) {
              $hit = $dir.GetFolder.Items() | Where-Object Name -eq $file.Name } while (-not $hit -and $t -lt 150)
         if (-not $hit) { throw "Copy to GARMIN\$To did not appear on the watch" }
         "pushed GARMIN\$To\$($file.Name) ($($file.Length) B)"
+    }
+    'take' {
+        # Moves one file off the watch into -Dest (an empty folder). A Shell delete on MTP
+        # raises a hidden confirmation dialog, and copying over a file a hidden "replace?"
+        # dialog, so replacing a file is: take the old one (kept as a backup), push the new.
+        if (-not $From -or -not $Dest) { throw 'take needs -From and -Dest' }
+        $it = Find-Item $garmin $From
+        if (-not $it -or $it.IsFolder) { throw "No file GARMIN\$From on the watch" }
+        $Dest = (New-Item -ItemType Directory -Force $Dest).FullName
+        $out = Join-Path $Dest $it.Name
+        if (Test-Path $out) { throw "$out already exists; not overwriting" }
+        $parent = Find-Item $garmin (Split-Path $From -Parent)
+        $sh.NameSpace($Dest).MoveHere($it, 0x14)
+        $t = 0
+        do { Start-Sleep -Milliseconds 200; $t++
+             $gone = -not ($parent.GetFolder.Items() | Where-Object Name -eq $it.Name) } while (-not $gone -and $t -lt 150)
+        if (-not $gone -or -not (Test-Path $out)) { throw "Moving GARMIN\$From off the watch did not finish" }
+        "took GARMIN\$From -> $out ($((Get-Item $out).Length) B)"
     }
     'copy' {
         if (-not $Dest) { throw '-Dest is required for copy' }

@@ -41,7 +41,7 @@ def read_device(folder: Path) -> DeviceInfo:
 # ---- What the app knows about each model (knowledge/devices/*.yaml) ----
 
 STATUSES = ("verified", "experimental", "unsupported")
-CAPABILITIES = ("read", "glances", "activities_and_apps", "controls", "watch_face")
+CAPABILITIES = ("read", "glances", "activities_and_apps", "controls", "controls_restore", "watch_face")
 
 
 @dataclass

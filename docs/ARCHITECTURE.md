@@ -38,7 +38,7 @@ Every read copies a set of files into a snapshot folder (`model.py`, `paths.py`)
 
 `OUT.BIN` is protobuf: root field 3 → field 2 → repeated field 3 entries. Each entry has
 1 id (16 bytes), 2 kind (1 app/activity, 2 glance, 3 watch face, ...), 3 name, 4 hidden,
-8 native id. Within a kind, entry order is the order on the watch, and `hidden = 0`
+6 program file (Connect IQ items), 8 native id. Within a kind, entry order is the order on the watch, and `hidden = 0`
 means "in the glance loop" or "a favorite in the START list" (`formats/outbin.py`).
 
 To change a list, `formats/registry.py` writes `Apps\IN.BIN`: the same bytes as
@@ -58,11 +58,33 @@ message 217 per changed value (message, field, array index, value), put in
 `GARMIN\NewFiles\`. The controls menu is field 104 of `device_settings` in
 `Settings.fit`: an ordered list of control ids. On the Descent Mk3i the watch applies a
 sent controls order but doesn't save it to `Settings.fit`, so a later controls edit on
-the watch can bring back the old order. That is why controls are experimental there.
+the watch can bring back the old order. That is why a normal controls load is experimental there; a restore (below) makes it stick.
 
 The watch's own `chnglog.fit` uses the same message 217 records for changes made on the
 watch, so settings can be identified by changing them on the watch and reading the log
 (`learn.py`), instead of by guessing.
+
+## Settings: restore files
+
+The watch makes a backup of its settings every night, and on Back Up Now, in
+`GARMIN\Backup\Backups\settings_backup.bak`: a ZIP of numbered modules (2 = general
+settings, i.e. `Settings.fit`; 5 = activity profiles; 8 = app and widget lists; and
+others) with a `manifest.json`. A file of the same name in `GARMIN\Backup\Restore\` is
+offered for restore at the next unplug. A restore replaces every module: a module missing
+from the file is reset to defaults.
+
+`formats/restore.py` therefore copies every module of the watch's own backup byte for
+byte and replaces only module 2, with the live `Settings.fit` from the same connection
+with field 104 changed (`formats/fitedit.py`). Both settings files are decoded and
+compared field by field before anything is sent. The backup must be newer than the last
+load and the newest entry in `chnglog.fit`, and at most 30 minutes old. A restored
+controls order is saved by the watch and survives its nightly backups.
+
+The restore deletes or resets some Connect IQ app settings (`Apps\SETTINGS\*.SET`),
+which are in no module. `restore --finish` puts back each one that differs from the
+snapshot taken before the restore, for apps still installed (an entry's field 6 is its
+program file name). The MTP transport can't overwrite a file, so a changed file is first
+moved off the watch (kept in the snapshot), then the old one is sent.
 
 ## The send journal
 

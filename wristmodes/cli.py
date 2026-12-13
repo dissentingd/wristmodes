@@ -19,10 +19,9 @@ from __future__ import annotations
 import sys
 
 
-# The settings restore command is experimental and not in public builds until it has
-# been proven on a watch.
-RESTORE_HELP = """    wristmodes restore --noop|--mode NAME --out FILE|--send
-                                            settings restore file (experimental)
+RESTORE_HELP = """wristmodes restore --mode NAME --send   controls order that sticks, via a settings
+                                        restore (see restore --help: needs a new PIN)
+wristmodes restore --finish             after a restore: put back Connect IQ settings
 """
 
 
